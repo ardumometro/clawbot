@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Consulta Médica Online</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Consulta Médica Segura</h1>
+      <p>Respuesta profesional en minutos – pago único, 15 minutos de chat privado</p>
+    </header>
+
+    <form id="payment-form">
+      <div class="card selector">
+        <h2>¿Qué necesitas hoy?</h2>
+        <div class="options-grid">
+          <label class="option-card">
+            <input type="radio" name="tipo" value="consulta" required />
+            <span class="label">Consulta nueva</span>
+            <span class="price">ARS 1.200</span>
+          </label>
+          <label class="option-card">
+            <input type="radio" name="tipo" value="receta" />
+            <span class="label">Renovación de receta</span>
+            <span class="price">ARS 800</span>
+          </label>
+          <label class="option-card">
+            <input type="radio" name="tipo" value="seguimiento" />
+            <span class="label">Seguimiento / duda</span>
+            <span class="price">ARS 1.000</span>
+          </label>
+          <label class="option-card">
+            <input type="radio" name="tipo" value="turno" />
+            <span class="label">Solicitar turno</span>
+            <span class="price">ARS 1.500</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="descripcion">Comentario breve (opcional)</label>
+        <textarea id="descripcion" name="descripcion" rows="3" placeholder="Ej: dolor de cabeza desde ayer, ya tomé ibuprofeno"></textarea>
+      </div>
+
+      <button type="submit" class="primary-btn">Continuar al pago seguro</button>
+    </form>
+
+    <footer>
+      <p>Atención médica privada – pago protegido por Mercado Pago</p>
+    </footer>
+  </div>
+
+  <script>
+    const mp = new MercadoPago('APP_USR-ab979517-890e-4245-b6d3-8e657784daa7'); // ← TU PUBLIC KEY 
+
+    const form = document.getElementById('payment-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const tipoEl = form.querySelector('input[name="tipo"]:checked');
+      if (!tipoEl) return alert('Selecciona un tipo de consulta');
+
+      const tipo = tipoEl.value;
+      const descripcion = form.querySelector('#descripcion').value.trim();
+
+      const amounts = { consulta: 1200, receta: 800, seguimiento: 1000, turno: 1500 };
+      const amount = amounts[tipo];
+
+      const sessionCode = 'SES-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+      try {
+        const res = await fetch('https://api.mercadopago.com/checkout/preferences', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer APP_USR-1065927728585844-020609-662226bd3aa81ee43262fad8fafdf25c-3186056752', // ← TU ACCESS TOKEN
+          },
+          body: JSON.stringify({
+            items: [{ title: `Consulta – ${tipo}`, unit_price: amount, quantity: 1, currency_id: 'ARS' }],
+            back_urls: {
+              success: `${window.location.origin}/success.html?code=${sessionCode}&tipo=${encodeURIComponent(tipo)}&desc=${encodeURIComponent(descripcion)}`,
+              failure: window.location.href,
+              pending: window.location.href,
+            },
+            auto_return: 'approved',
+            external_reference: sessionCode,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.init_point) {
+          window.location.href = data.init_point;
+        } else {
+          alert('No se pudo crear el pago');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Error de conexión');
+      }
+    });
+  </script>
+</body>
+</html>

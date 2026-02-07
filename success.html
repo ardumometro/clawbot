@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pago Exitoso</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="success">
+      <h1>¡Pago confirmado!</h1>
+      <p>Tu sesión está lista</p>
+    </header>
+
+    <div class="card">
+      <div id="details"></div>
+    </div>
+
+    <a id="back-to-chat" class="primary-btn">Abrir chat con el médico</a>
+
+    <p class="small">Tienes 15 minutos de consulta privada una vez que envíes el mensaje.</p>
+
+    <footer>
+      <p>Gracias por confiar en nosotros</p>
+    </footer>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const tipo = params.get('tipo');
+    const desc = params.get('desc') || 'Sin descripción';
+
+    document.getElementById('details').innerHTML = `
+      <strong>Código de sesión:</strong> ${code}<br>
+      <strong>Tipo:</strong> ${tipo}<br>
+      ${desc ? `<strong>Descripción:</strong> ${desc}` : ''}
+    `;
+
+    const prefill = encodeURIComponent(`${code} - ${tipo}${desc ? ' - ' + desc : ''}`);
+    const botPhone = '+5493413540144'; // CAMBIA ESTO
+    const link = `https://wa.me/${botPhone}?text=${prefill}`;
+
+    document.getElementById('back-to-chat').href = link;
+  </script>
+</body>
+</html>
